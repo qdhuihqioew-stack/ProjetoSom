@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sonificador</title>
+  <style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #1a001f;
+  color: white;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px; /* espaço em telas pequenas */
+  box-sizing: border-box;
+}
+
+.container {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 90%;
+  max-width: 1000px;
+  gap: 40px;
+  flex-wrap: wrap; /* permite quebrar em telas menores */
+}
+
+.left-side {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  flex: 1 1 300px; /* ajusta largura mínima */
+}
+
+h1 {
+  color: #a64dff;
+  margin: 0;
+}
+
+select {
+  padding: 10px;
+  font-size: 16px;
+  border: 2px solid #a64dff;
+  border-radius: 8px;
+  background: #2d0033;
+  color: white;
+  cursor: pointer;
+}
+
+#imageMessage {
+  margin-top: 10px;
+  color: #a64dff;
+  font-weight: bold;
+}
+
+.right-side {
+  flex: 1 1 300px; /* ajusta largura mínima */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#image-container {
+  background: #0f0013;
+  border: 2px solid #330044;
+  border-radius: 16px;
+  padding: 20px;
+  width: 100%;
+  max-width: 420px; /* substitui min-width fixo */
+  min-height: 200px; /* reduz altura mínima */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#image-container img {
+  max-width: 100%;
+  border-radius: 12px;
+  box-shadow: 0px 0px 15px #a64dff;
+  opacity: 0;
+  transform: scale(0.95);
+  transition: opacity 1s ease, transform 1s ease;
+  cursor: pointer;
+}
+
+#image-container img.show {
+  opacity: 1;
+  transform: scale(1);
+}
+
+button {
+  padding: 10px 20px;
+  font-size: 16px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  background: #a64dff;
+  color: white;
+  transition: background 0.3s ease;
+}
+
+button:hover {
+  background: #8c39e6;
+}
+
+/* Media Queries para telas menores */
+@media (max-width: 768px) {
+  .container {
+    flex-direction: column;
+    align-items: center;
+    gap: 30px;
+  }
+
+  #image-container {
+    max-width: 90%;
+    min-height: 180px;
+  }
+
+  button, select {
+    width: 100%;
+    font-size: 14px;
+    padding: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  h1 {
+    font-size: 20px;
+  }
+
+  #image-container {
+    min-height: 150px;
+  }
+
+  button, select {
+    font-size: 12px;
+    padding: 6px;
+  }
+  #image-container img {
+  /* Adiciona um toque de feedback visual que é útil em telas sensíveis ao toque */
+  touch-action: manipulation;
+  /* Garante que o cursor de "clique" apareça também em dispositivos de toque */
+  cursor: pointer; 
+}
+
+/* Garante que a imagem tenha um aspecto de elemento interativo no mobile */
+#image-container {
+  -webkit-tap-highlight-color: transparent; 
+}
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="left-side">
+      <h1>🎵 A Magia da Sonificação 🎵</h1>
+
+      <select id="imageSelect">
+        <option value="">Selecione uma imagem</option>
+        <option value="img4">Foguete 🚀</option>
+        <option value="img5">Alarme 🚨</option>
+        <option value="img6">Rádio 📻</option>
+        <option value="img7">Radioatividade ☢️</option>
+        <option value="img8">Lua 🌙</option>
+        <option value="img9">Sol ☀️</option>
+        <option value="img10">Estrelas ✨</option>
+        <option value="img11">Buraco Negro 🕳️</option>
+        <option value="img12">Saturno 🪐</option>
+        <option value="img13">Galáxia 🌌</option>
+        <option value="img14">Meteoros ☄️</option>
+        <option value="img15">Chuva de raios cósmicos ⚡️</option>
+        <option value="img16">Supernova 🔆</option>
+        <option value="img17">Terra 🌍</option>
+        <option value="img18">Nebulosa 🌫️</option>
+      </select>
+
+      <p id="imageMessage"></p>
+
+      <button id="speakButton">▶️ Falar Descrição</button>
+    </div>
+
+    <div class="right-side">
+      <div id="image-container">
+        <img id="displayImage" src="" alt="Imagem selecionada">
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const imageSelect = document.getElementById('imageSelect');
+    const displayImage = document.getElementById('displayImage');
+    const imageMessage = document.getElementById('imageMessage');
+    const speakButton = document.getElementById('speakButton');
+
+    const imageMap = {
+      img4: "https://images.unsplash.com/photo-1580551730007-11f498ebb39d?w=500&auto=format&fit=crop&q=60",
+      img5: "https://images.unsplash.com/photo-1652698821982-62278b4bba1c?w=500&auto=format&fit=crop&q=60",
+      img6: "https://images.unsplash.com/photo-1683189400209-a076d6c375b8?w=500&auto=format&fit=crop&q=60",
+      img7: "https://images.unsplash.com/photo-1541703203846-94ce22d65b47?w=500&auto=format&fit=crop&q=60",
+      img8: "https://images.unsplash.com/photo-1522030299830-16b8d3d049fe?w=500&auto=format&fit=crop&q=60",
+      img9: "https://images.unsplash.com/photo-1614642264762-d0a3b8bf3700?w=500&auto=format&fit=crop&q=60",
+      img10: "https://images.unsplash.com/photo-1537420327992-d6e192287183?w=500&auto=format&fit=crop&q=60",
+      img11: "https://images.unsplash.com/photo-1670884307458-4977f638a933?w=500&auto=format&fit=crop&q=60",
+      img12: "https://images.unsplash.com/photo-1654263391025-4c4809a37f5c?w=500&auto=format&fit=crop&q=60",
+      img13: "https://images.unsplash.com/photo-1462332420958-a05d1e002413?w=500&auto=format&fit=crop&q=60",
+      img14: "https://images.unsplash.com/photo-1438932150719-500cc59a04cd?w=500&auto=format&fit=crop&q=60",
+      img15: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKU4egyv93SUfpOy0ZgUX_vDYs_bVmV5wR7g&s",
+      img16: "https://images.unsplash.com/photo-1711991996816-a24565b6f628?w=500&auto=format&fit=crop&q=60",
+      img17: "https://images.unsplash.com/photo-1614730321146-b6fa6a46bcb4?w=500&auto=format&fit=crop&q=60",
+      img18: "https://images.unsplash.com/photo-1462332420958-a05d1e002413?w=500&auto=format&fit=crop&q=60"
+    };
+
+    const imageDescriptions = {
+      img4: "A seguinte imagem representa a decolagem de um foguete.",
+      img5: "A seguinte imagem representa um alarme.",
+      img6: "A seguinte imagem representa um rádio.",
+      img7: "A seguinte imagem representa um alerta de radioatividade.",
+      img8: "A seguinte imagem representa a Lua.",
+      img9: "A seguinte imagem representa o Sol.",
+      img10: "A seguinte imagem representa as estrelas.",
+      img11: "A seguinte imagem representa um buraco negro.",
+      img12: "A seguinte imagem representa Saturno.",
+      img13: "A seguinte imagem representa uma galáxia.",
+      img14: "A seguinte imagem representa uma chuva de meteoros.",
+      img15: "A seguinte imagem representa raios cósmicos.",
+      img16: "A seguinte imagem representa uma Supernova.",
+      img17: "A seguinte imagem representa a Terra.",
+      img18: "A seguinte imagem representa uma Nebulosa."
+    };
+
+    const soundMap = {
+      img4: "shuttlelaunch-24467.mp3",
+      img5: "alarme-342932.mp3",
+      img6: "fm-radio-static-82334.mp3",
+      img7: "geigercounter-62779.mp3",
+      img8: "lunar-wind-53078.mp3",
+      img9: "fire-sound-334130.mp3",
+      img10: "shine-5-268908.mp3",
+      img11: "black-hole-55468.mp3",
+      img12: "Juno Audio.mp4",
+      img13: "deep-whoosh-bass-impact-effect-02-407111.mp3",
+      img14: "meteor-flyby-14766.mp3",
+      img15: "elemental-magic-spell-impact-outgoing-228342.mp3",
+      img16: "explosion-fx-343683.mp3",
+      img17: "foreboding_doom-33141.mp3",
+      img18: "nuclear-distant-73138.mp3"
+    };
+
+    let currentChoice = null;
+    let currentAudio = null;
+
+    imageSelect.addEventListener('change', () => {
+      currentChoice = imageSelect.value;
+      if (currentChoice) {
+        displayImage.classList.remove("show");
+        displayImage.src = imageMap[currentChoice];
+        imageMessage.textContent = imageDescriptions[currentChoice];
+
+        setTimeout(() => {
+          displayImage.classList.add("show");
+        }, 50);
+      } else {
+        displayImage.classList.remove("show");
+        displayImage.src = "";
+        imageMessage.textContent = "";
+      }
+    });
+
+    speakButton.addEventListener('click', () => {
+      if (!currentChoice) return;
+      const fala = new SpeechSynthesisUtterance(imageDescriptions[currentChoice]);
+      fala.lang = "pt-BR";
+      speechSynthesis.speak(fala);
+    });
+
+    displayImage.addEventListener('click', () => {
+      if (!currentChoice) return;
+
+      if (currentAudio && !currentAudio.paused) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+        return;
+      }
+
+      currentAudio = new Audio(soundMap[currentChoice]);
+      currentAudio.play();
+    });
+  </script>
+</body>
+</html>
